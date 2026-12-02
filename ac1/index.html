@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor Visual de Planogrames</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="toolbar">
+    <h1>Planograma Studio</h1>
+    <div class="tools">
+      <button id="btn-mode-select" class="active">Mode Selecció / Moure</button>
+      <button id="btn-mode-draw">Mode Dibuixar Zones</button>
+      <button id="btn-clear-canvas">Netejar Zones</button>
+      <span class="divider">|</span>
+      <button id="btn-save" class="btn-secondary">Desar</button>
+      <button id="btn-export" class="btn-success">Exportar PNG</button>
+    </div>
+    <div id="status-bar">Coords: X: 0, Y: 0 | Zoom: 100% | Seleccionat: Cap</div>
+  </header>
+
+  <main class="workspace-container">
+    <aside class="catalog">
+      <h2>Productes</h2>
+      <div class="catalog-item" draggable="true" data-type="Beguda" data-color="#3b82f6">Refresc Cola</div>
+      <div class="catalog-item" draggable="true" data-type="Snack" data-color="#f59e0b">Patates Xips</div>
+      <div class="catalog-item" draggable="true" data-type="Làctic" data-color="#10b981">Iogurt Pack</div>
+      <div class="catalog-item" draggable="true" data-type="Promo" data-color="#ef4444">Cartell Oferta</div>
+      <p class="hint">Consell: Arrossega productes o imatges des del teu ordinador. Usa Ctrl + Roda per fer zoom.</p>
+    </aside>
+
+    <div class="board-viewport">
+      <section id="planogram-board" class="board">
+        <canvas id="zones-canvas"></canvas>
+      </section>
+    </div>
+  </main>
+
+  <!-- Menú contextual flotant -->
+  <ul id="context-menu" class="context-menu" hidden>
+    <li data-action="duplicate">Duplicar element</li>
+    <li data-action="front">Portar al davant</li>
+    <li data-action="delete" class="danger">Eliminar</li>
+  </ul>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
