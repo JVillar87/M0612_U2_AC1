@@ -43,29 +43,25 @@ window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
 // --- PAS 1: Coordenades relatives (ajustades al zoom) i monitoratge ---
-function getBoardCoords(e) {
-  /*const rect = board.getBoundingClientRect();
+/* function getBoardCoords(e) {
+  const rect = board.getBoundingClientRect();
   const zoom = Number.isFinite(state.zoom) && state.zoom > 0 ? state.zoom : 1;
   return {
     x: Math.round((e.clientX - rect.left) / zoom),
     y: Math.round((e.clientY - rect.top) / zoom)
   };
-}*/
+} */
 
 // TODO: Actualitzar state.cursorCoords en moure el punter pel tauler
-const rect = board.getBoundingClientRect();
-const zoom = Number.isFinite(state.zoom) && state.zoom > 0 ? state.zoom : 1;
-board.addEventListener('pointermove', (e) => {
-  state.cursorCoords = getBoardCoords(e);
-});
-return {
-  x: Math.round((e.clientX - rect.left) / zoom),
-  y: Math.round((e.clientY - rect.top) / zoom)
-}
-  
+function getBoardCoords(e) {
+  const rect = board.getBoundingClientRect();
+  const zoom = Number.isFinite(state.zoom) && state.zoom > 0 ? state.zoom : 1;
+  return {
+    x: Math.round((e.clientX - rect.left) / zoom),
+    y: Math.round((e.clientY - rect.top) / zoom)
+  }
+
 };
-
-
 
 // --- PAS 2: Drag & Drop des del catàleg ---
 function createPlacedItem(data, x, y) {
@@ -185,29 +181,57 @@ board.addEventListener('drop', (e) => {
 });
 
 // --- PAS 3: Selecció i moviment lliure (Pointer Events) ---
-// TODO: Gestionar pointerdown, pointermove i pointerup per moure .placed-item
-function seleccionarProducto(e) {
+function pointerEvents() {
+  board.addEventListener('pointerdown', (e) => {
+    if (state.mode !== 'select') return;
 
-  if (state.mode !== 'select') return;
+    const item = e.target.closest('.placed-item');
+    if (!item || !board.contains(item)) {
+      state.selectedItem?.classList.remove('selected');
+      state.selectedItem = null;
+      state.isDraggingItem = false;
+      return;
+    }
 
-  const item = e.target.closest('.placed-item');
-
-  if (state.selectedItem) {
-    state.selectedItem.classList.remove('selected');
-  }
-
-  if (item) {
-    item.classList.add('selected');
+    state.selectedItem?.classList.remove('selected');
     state.selectedItem = item;
-  } else {
-    state.selectedItem = null;
-  }
-}
+    item.classList.add('selected');
 
-board.addEventListener('pointerdown', seleccionarProducto);
+    const coords = getBoardCoords(e);
+    state.dragOffset = {
+      x: coords.x - item.offsetLeft,
+      y: coords.y - item.offsetTop
+    };
+    state.isDraggingItem = true;
+    board.setPointerCapture(e.pointerId);
+  });
+
+  board.addEventListener('pointermove', (e) => {
+    state.cursorCoords = getBoardCoords(e);
+    if (state.mode !== 'select' || !state.isDraggingItem || !state.selectedItem) return;
+
+    const item = state.selectedItem;
+    const maxX = Math.max(0, board.clientWidth - item.offsetWidth);
+    const maxY = Math.max(0, board.clientHeight - item.offsetHeight);
+    item.style.left = `${Math.max(0, Math.min(state.cursorCoords.x - state.dragOffset.x, maxX))}px`;
+    item.style.top = `${Math.max(0, Math.min(state.cursorCoords.y - state.dragOffset.y, maxY))}px`;
+  });
+
+  const stopDragging = (e) => {
+    state.isDraggingItem = false;
+    if (board.hasPointerCapture(e.pointerId)) {
+      board.releasePointerCapture(e.pointerId);
+    }
+  };
+  board.addEventListener('pointerup', stopDragging);
+  board.addEventListener('pointercancel', stopDragging);
+}
+pointerEvents();
+
 
 // --- PAS 4: Control per teclat (Keyboard Events) ---
 // TODO: Moure amb fletxes (+ Shift per salts de 10px) i esborrar amb Delete/Backspace
+
 
 // --- PAS 5: Dibuix en Canvas i requestAnimationFrame ---
 // TODO: Canvi de modes, dibuix de rectangles amb previsualització, etiquetatge i bucle rAF
